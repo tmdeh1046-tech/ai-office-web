@@ -1,0 +1,16 @@
+
+.preview-flag {
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%);
+  top: 0;
+  z-index: 99;
+  background: #17181a;
+  color: #fee500;
+  font: 600 11px/1 -apple-system, "Noto Sans KR", sans-serif;
+  letter-spacing: 0.04em;
+  padding: 6px 12px;
+  border-radius: 0 0 10px 10px;
+  opacity: 0.92;
+}
+body { padding-top: 22px; }
