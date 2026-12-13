@@ -27,6 +27,11 @@ MOCK_CONFIG = """window.AI_OFFICE_CONFIG = {
   RELAY_URL: "http://mock.local",
 };"""
 
+PLACEHOLDER_CONFIG = """window.AI_OFFICE_CONFIG = {
+  GOOGLE_CLIENT_ID: "YOUR_GOOGLE_CLIENT_ID.apps.googleusercontent.com",
+  RELAY_URL: "https://YOUR-RELAY-SERVICE.onrender.com",
+};"""
+
 PREVIEW_CSS = """
 .preview-flag {
   position: fixed;
@@ -80,7 +85,7 @@ def strip_desktop_media(css: str) -> str:
     return css
 
 
-def build(source: str, target: str, mobile: bool) -> None:
+def build(source: str, target: str, mobile: bool, gate: bool = False) -> None:
     html = source
     html = html.replace('<link rel="stylesheet" href="styles.css" />', "<!--STYLE-->")
     html = html.replace('<script src="config.js"></script>', "<!--CONFIG-->")
@@ -101,8 +106,13 @@ def build(source: str, target: str, mobile: bool) -> None:
     app = (ROOT / "app.js").read_text(encoding="utf-8")
 
     html = html.replace("<!--STYLE-->", "<style>\n" + css + "\n</style>")
-    html = html.replace("<!--CONFIG-->", "<script>\n" + MOCK_CONFIG + "\n</script>")
-    html = html.replace("<!--APP-->", "<script>\n" + mock + "\n</script>\n    <script>\n" + app + "\n</script>")
+    html = html.replace("<!--CONFIG-->", "<script>\n" + (PLACEHOLDER_CONFIG if gate else MOCK_CONFIG) + "\n</script>")
+    if gate:
+        html = html.replace("<!--APP-->", "<script>\n" + app + "\n</script>")
+    else:
+        html = html.replace(
+            "<!--APP-->", "<script>\n" + mock + "\n</script>\n    <script>\n" + app + "\n</script>"
+        )
 
     (PREVIEW / target).write_text(html, encoding="utf-8")
     print("wrote", PREVIEW / target, f"{len(html) // 1024}KB")
@@ -112,6 +122,7 @@ def main() -> None:
     source = (ROOT / "index.html").read_text(encoding="utf-8")
     build(source, "standalone.html", mobile=False)
     build(source, "standalone-mobile.html", mobile=True)
+    build(source, "standalone-gate.html", mobile=True, gate=True)
 
 
 if __name__ == "__main__":

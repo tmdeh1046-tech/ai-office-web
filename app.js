@@ -512,7 +512,11 @@
       return !state.cleared.has(item.id);
     });
 
-    el.roomStream.textContent = "";
+    // 위로 올려 지난 대화를 읽는 중에는 새로고침이 와도 스크롤을 끌어내리지 않습니다.
+    var stream = el.roomStream;
+    var nearBottom = stream.scrollHeight - stream.scrollTop - stream.clientHeight < 90;
+
+    stream.textContent = "";
     el.roomEmpty.hidden = visible.length > 0;
 
     var meetingPending = null;
@@ -558,7 +562,7 @@
       }
     }
 
-    el.roomStream.scrollTop = el.roomStream.scrollHeight;
+    if (nearBottom) stream.scrollTop = stream.scrollHeight;
     updateUndoButton();
   }
 
