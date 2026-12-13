@@ -1083,6 +1083,7 @@ window.AI_OFFICE_CONFIG = {
     }
     if (detail && typeof detail === "object") {
       if (detail.error === "already_replied") return "이미 답변된 항목이에요.";
+      if (Array.isArray(detail) || Array.isArray(detail.detail)) return "입력 값을 확인해 주세요.";
       return String(detail.error || JSON.stringify(detail));
     }
     return "요청을 처리하지 못했어요 (" + status + ")";
