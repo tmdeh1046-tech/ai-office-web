@@ -452,7 +452,7 @@
     }
   }
 
-  function userBubbleRow(text, item) {
+  function userBubbleRow(text, item, tag) {
     var row = document.createElement("div");
     row.className = "row is-user";
     var bubble = document.createElement("div");
@@ -460,7 +460,7 @@
     bubble.textContent = text;
     var meta = document.createElement("span");
     meta.className = "bubble-meta";
-    meta.textContent = formatTime(item.created_at);
+    meta.textContent = (tag ? tag + " · " : "") + formatTime(item.created_at);
     bubble.appendChild(meta);
     row.appendChild(bubble);
     return row;
@@ -532,7 +532,8 @@
       if (!bodyText) bodyText = topicOf(item);
 
       if (showAsUser) {
-        el.roomStream.appendChild(userBubbleRow(bodyText, item));
+        var tag = meeting ? "🤝 회의 " + item.turn_index + "/" + item.max_turns : "";
+        el.roomStream.appendChild(userBubbleRow(bodyText, item, tag));
       } else {
         el.roomStream.appendChild(badgeRow(item));
       }
@@ -594,6 +595,7 @@
       button.classList.toggle("is-active", button.dataset.mode === state.mode);
     });
     el.turnPills.hidden = state.mode !== "meeting";
+    updatePlaceholder();
     if (!silent) {
       el.roomStatus && setStatus(el.roomStatus, statusForCurrentView());
     }
@@ -606,7 +608,16 @@
     document.querySelectorAll(".pill").forEach(function (button) {
       button.classList.toggle("is-active", Number(button.dataset.turns) === state.turns);
     });
+    updatePlaceholder();
     if (!silent) el.roomStatus && setStatus(el.roomStatus, statusForCurrentView());
+  }
+
+  function updatePlaceholder() {
+    if (!el.roomInput) return;
+    el.roomInput.placeholder =
+      state.mode === "meeting"
+        ? "예) 이번 주 워크숍 준비 계획을 " + state.turns + "턴 회의로 점검해 줘"
+        : "무엇이든 물어보세요";
   }
 
   function statusForCurrentView() {
