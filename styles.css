@@ -22,6 +22,11 @@
   -webkit-tap-highlight-color: transparent;
 }
 
+/* hidden 속성이 display 규칙에 지지 않도록 */
+[hidden] {
+  display: none !important;
+}
+
 html,
 body {
   margin: 0;
